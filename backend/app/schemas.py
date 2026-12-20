@@ -9,6 +9,11 @@ class Plate(BaseModel):
     pG: Optional[float] = Field(None, description="极限表面压力覆盖值 [N/mm²]")
 
 
+class Section(BaseModel):
+    length: float = Field(..., ge=0, description="螺栓分段长度 l_i [mm]")
+    diameter: float = Field(..., gt=0, description="分段直径 d_i [mm]")
+
+
 class JointInput(BaseModel):
     # ---- 连接型式与螺栓 ----
     joint_type: Literal["DSV", "ESV"] = Field("DSV", description="DSV=穿透螺栓连接(带螺母), ESV=螺钉连接(螺纹孔)")
@@ -21,6 +26,8 @@ class JointInput(BaseModel):
     E_S: float = Field(205000, description="螺栓弹性模量 [N/mm²]")
     l_shank: float = Field(0.0, ge=0, description="夹紧长度内光杆长度 l_1 [mm]")
     d_shank: Optional[float] = Field(None, description="光杆直径 d_1 (默认=d, 细腰杆填细腰直径)")
+    sections: list[Section] = Field(default_factory=list, description="夹紧长度内各光杆/细腰分段 (填写后替代 l_shank/d_shank)")
+    d_bore: float = Field(0.0, ge=0, description="空心螺栓内孔直径 d_b [mm]")
     rolled: Literal["before_HT", "after_HT"] = Field("before_HT", description="螺纹滚压在热处理前/后")
 
     # ---- 被连接件 ----
@@ -39,6 +46,12 @@ class JointInput(BaseModel):
     tauB_M: Optional[float] = Field(None, description="内螺纹件抗剪强度 τ_BM [N/mm²] (默认取材料库)")
     m_ges: Optional[float] = Field(None, description="实际总旋合长度 m_ges [mm] (有效长度 = m_ges − 2P)")
     Rm_max_factor: float = Field(1.0, description="R11 中螺栓抗拉强度放大系数 (式 210 用 1.2)")
+    F_mS_override: Optional[float] = Field(None, description="R11 螺栓破断力 F_mS 覆盖值 [N]（空心螺栓取 F_Mzul，同算例 B3）")
+    d_min: Optional[float] = Field(None, description="R11 外螺纹大径下限 d_min [mm] (空=公称)")
+    d2_min: Optional[float] = Field(None, description="R11 外螺纹中径下限 d2_min [mm]")
+    D1_max: Optional[float] = Field(None, description="R11 内螺纹小径上限 D1_max [mm]")
+    D2_max: Optional[float] = Field(None, description="R11 内螺纹中径上限 D2_max [mm]")
+    m_z_factor: float = Field(2.0, description="旋合长度附加量 m_z = 系数·P (式 208–213 为 2)")
     s_nut: Optional[float] = Field(None, description="螺母对边宽度 s [mm]")
 
     # ---- 载荷 ----
@@ -61,10 +74,15 @@ class JointInput(BaseModel):
     I_BT: Optional[float] = Field(None, description="接合面惯性矩 I_BT [mm^4]")
     A_D: Optional[float] = Field(None, description="接合面面积 A_D [mm²]")
     MB_max: float = Field(0.0, description="工作弯矩 M_B,max [N·mm]")
+    I_H_Bers: Optional[float] = Field(None, description="替代套筒部分惯性矩 I^H_Bers [mm^4] (默认=I_BT)，用于自动计算 I_Bers")
 
     # ---- 系数 ----
     n: float = Field(0.5, gt=0, le=1, description="载荷导入系数 n")
     alpha_A: float = Field(1.6, ge=1, description="拧紧系数 α_A")
+    overelastic: bool = Field(False, description="超弹性拧紧（屈服点/转角控制拧紧超过屈服点）")
+    F_MTab_muGmax: Optional[float] = Field(None, description="超弹性拧紧：μ_G,max 时的表值 F_MTab [N] (空=按式计算)")
+    k_v: float = Field(1.15, description="超弹性拧紧：应变硬化系数 k_v")
+    d_w_nut: Optional[float] = Field(None, description="螺母支承面外径 d_W,Mu [mm] (空=d_W)")
     F_Mzul_override: Optional[float] = Field(None, description="F_Mzul 取表 A1–A4 的 F_MTab [N] (空=按式 R7/2 计算)")
     nu: float = Field(0.9, gt=0, le=1, description="拧紧时屈服强度利用率 ν")
     mu_G_min: float = Field(0.10, gt=0)
