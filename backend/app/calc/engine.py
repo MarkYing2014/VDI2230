@@ -412,7 +412,6 @@ def calculate(inp: JointInput) -> CalcResult:
     r.item("p_Bmax", "工作状态表面压力", pB, "N/mm²", "(F_Vmax + F_SAmax − ΔF_Vth)/A_pmin  (R10/2)")
     if pB <= pM and not inp.overelastic:
         r.note("F_Z > Φ·F_Amax，p_Bmax < p_Mmax，工作状态无需另行校核（同算例 B1）。")
-    r.item("p_G", "头部侧极限表面压力 (表 A9)", pG_head, "N/mm²")
     if inp.overelastic:
         r.step.items.clear()
         pmax_h = 1.4 * FMTab / Apmin

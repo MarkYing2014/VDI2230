@@ -1,4 +1,4 @@
-"""与 VDI 2230-1:2015 附录 B 算例 B1、B2 逐步核对。
+"""与 VDI 2230-1:2015 附录 B 算例 B1–B5 逐步核对。
 
 期望值为原文给出的数值（原文多为 3 位有效数字，故相对容差 0.5–1%）。
 """
@@ -91,6 +91,29 @@ B4 = [
 ]
 
 
+B5 = [
+    ("R0", "A_d3", 225.2, 0.001), ("R0", "A_S", 245, 0.002),
+    ("R2", "F_Kerf", 68130, 0.001),
+    ("R3", "δ_G", 0.217e-6, 0.005), ("R3", "δ_M", 0.104e-6, 0.015), ("R3", "δ_Gew", 0.598e-6, 0.005),
+    ("R3", "δ_i", 0.116e-6, 0.005), ("R3", "δ_SK", 0.124e-6, 0.005), ("R3", "δ_S", 1.157e-6, 0.002),
+    ("R3", "β_L", 1.212, 0.001), ("R3", "y", 3.02, 0.002), ("R3", "tanφ", 0.564, 0.001),
+    ("R3", "D_A,Gr", 68.3, 0.001), ("R3", "δ_P", 0.2458e-6, 0.002),
+    ("R3", "I^V_Bers", 60565, 0.0005), ("R3", "I^Ve_Bers", 64035, 0.0005), ("R3", "I_Bers", 112869, 0.001),
+    ("R3", "δ_P*", 0.250e-6, 0.002), ("R3", "δ_P**", 0.184e-6, 0.003), ("R3", "Φ_en*", 0.057, 0.002),
+    ("R4", "f_Z", 8.0, 0.0), ("R4", "F_Z", 5703, 0.002),
+    ("R5", "F_Mmin", 93193, 0.001), ("R6", "F_Mmax", 158428, 0.001),
+    ("R8", "F_Smax", 191170, 0.0005), ("R8", "σ_zmax", 780.3, 0.001), ("R8", "M_G", 277163, 0.001),
+    ("R8", "W_P", 1077, 0.004), ("R8", "τ_max", 257.3, 0.004), ("R8", "σ_red,B", 811.5, 0.001),
+    ("R8", "S_F", 1.16, 0.005),
+    ("R9", "Ī_Bers", 101370, 0.001), ("R9", "l_ers", 48.7, 0.005), ("R9", "σ_SAbo", 35.6, 0.003),
+    ("R9", "σ_SAbu", 10.7, 0.003), ("R9", "σ_ab", 12.5, 0.003), ("R9", "σ_ASV", 44.6, 0.001),
+    ("R9", "S_D", 3.56, 0.005),
+    ("R10", "A_pmin", 274.5, 0.001), ("R10", "p_Mmax", 692.2, 0.001), ("R10", "S_P", 1.03, 0.005),
+    ("R11", "R_S", 0.61, 0.002), ("R11", "m_eff,vorh", 20, 0.0),
+    ("R13", "M_A", 517, 0.007),
+]
+
+
 @pytest.mark.parametrize("sid,sym,expected,rel", B1)
 def test_example_B1(sid, sym, expected, rel):
     res = calculate(EXAMPLES["B1_液压缸活塞"])
@@ -122,10 +145,24 @@ def test_example_B4_slip_margin_below_recommendation():
     assert not next(c for c in r12.checks if c.name.startswith("S_G")).ok
 
 
+@pytest.mark.parametrize("sid,sym,expected,rel", B5)
+def test_example_B5(sid, sym, expected, rel):
+    res = calculate(EXAMPLES["B5_缸盖"])
+    assert val(res, sid, sym) == pytest.approx(expected, rel=rel, abs=1e-12)
+
+
+def test_example_B5_8_8_fails_R7():
+    """原文：8.8 级时 F_MTab = 134 kN < F_Mmax，螺栓不可用，因而改用 10.9。"""
+    inp = EXAMPLES["B5_缸盖"].model_copy(update={"strength_class": "8.8", "F_Mzul_override": 134000})
+    r7 = next(s for s in calculate(inp).steps if s.id == "R7")
+    assert not r7.checks[0].ok
+
+
 def test_examples_pass_all_checks():
     assert calculate(EXAMPLES["B1_液压缸活塞"]).ok
     assert calculate(EXAMPLES["B2_凸缘联轴器"]).ok
     assert calculate(EXAMPLES["B3_飞轮中心螺栓"]).ok
+    assert calculate(EXAMPLES["B5_缸盖"]).ok
 
 
 @pytest.mark.parametrize("name,table", [("B1_液压缸活塞", 64800), ("B2_凸缘联轴器", 118800)])

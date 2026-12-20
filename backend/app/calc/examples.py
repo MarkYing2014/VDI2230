@@ -61,6 +61,19 @@ EXAMPLES = {
         F_Mzul_override=23800, F_MTab_muGmax=21500,              # 表 A2：M8-12.9 细腰螺栓，μ_G = 0.08 / 0.14
         Rz_class="10<=Rz<40", embed_load="tension",
     ),
+    # 算例 B5：缸盖螺钉（偏心夹紧、偏心加载，ESV，M20，最终方案 10.9）
+    "B5_缸盖": JointInput(
+        joint_type="ESV", thread="M20", head_type="socket", strength_class="10.9",
+        l_shank=7.5,                                              # l_1 = l_S − b = 60 − 52.5
+        plates=[Plate(thickness=35, material="E295")],
+        D_A=39.1, D_A_prime=87.1, d_w=28.87, d_h=22, d_ha=22,     # D_A、D'_A 为原文的平均替代直径
+        s_sym=-1.7, a=24, u=13.8, A_D=843, I_BT=109875, I_H_Bers=153930,
+        FA_max=20530, FA_min=6160,                                # F_A = π/(4·i)·D_Zi²·p_i
+        Rm_M=470, tauB_M=380, m_ges=25,                           # 缸体 E295，m_ges = l_S − l_K
+        n=0.28, alpha_A=1.7, mu_G_min=0.10, mu_K_min=0.10, mu_G_max=0.16, mu_K_max=0.16,
+        F_Mzul_override=190000,                                   # 表 A1：M20-10.9，μ_G = 0.10
+        Rz_class="10<=Rz<40", embed_load="tension",
+    ),
     "demo_DSV": JointInput(
         joint_type="DSV", thread="M12", head_type="hex", strength_class="8.8",
         plates=[Plate(thickness=15, material="C45"), Plate(thickness=15, material="C45")],

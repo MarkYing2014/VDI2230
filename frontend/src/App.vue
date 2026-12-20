@@ -14,10 +14,14 @@ const groups = [
   { title: '连接型式与螺栓', fields: [
     ['joint_type', '连接型式', 'select', [['DSV', 'DSV 穿透螺栓+螺母'], ['ESV', 'ESV 螺钉+螺纹孔']]],
     ['thread', '螺纹规格', 'thread'],
+    ['d', '自定义公称直径 d [mm]', 'number'],
+    ['P', '自定义螺距 P [mm]', 'number'],
     ['head_type', '头部型式', 'select', [['hex', '六角头'], ['socket', '内六角圆柱头']]],
     ['strength_class', '强度等级', 'select', [['8.8', '8.8'], ['10.9', '10.9'], ['12.9', '12.9']]],
     ['l_shank', '夹紧长度内光杆长 l₁ [mm]', 'number'],
     ['d_shank', '光杆/细腰直径 [mm] (空=d)', 'number'],
+    ['d_bore', '空心螺栓内孔 d_b [mm]', 'number'],
+    ['E_S', '螺栓弹性模量 E_S [N/mm²]', 'number'],
     ['rolled', '螺纹滚压', 'select', [['before_HT', '热处理前'], ['after_HT', '热处理后']]],
   ]},
   { title: '被连接件', fields: [
@@ -35,7 +39,14 @@ const groups = [
     ['tauB_M', '抗剪强度 τ_BM [N/mm²]', 'number'],
     ['m_ges', '实际总旋合长度 m_ges [mm]', 'number'],
     ['Rm_max_factor', '螺栓 R_m 放大系数 (式210 用 1.2)', 'number'],
-    ['s_nut', '螺母对边 s [mm]', 'number'],
+    ['s_nut', '螺母对边/等效外径 s [mm]', 'number'],
+    ['d_w_nut', '螺母支承外径 d_W,Mu [mm]', 'number'],
+    ['F_mS_override', 'R11 破断力 F_mS [N] (空=自动)', 'number'],
+    ['d_min', 'd_min [mm] (公差下限)', 'number'],
+    ['d2_min', 'd2_min [mm]', 'number'],
+    ['D1_max', 'D1_max [mm]', 'number'],
+    ['D2_max', 'D2_max [mm]', 'number'],
+    ['m_z_factor', '旋合附加量系数 (m_z = 系数·P)', 'number'],
   ]},
   { title: '载荷', fields: [
     ['FA_max', 'F_A,max [N]', 'number'], ['FA_min', 'F_A,min [N]', 'number'],
@@ -47,10 +58,13 @@ const groups = [
   ]},
   { title: '偏心 (同心留 0)', fields: [
     ['s_sym', 's_sym [mm]', 'number'], ['a', 'a [mm]', 'number'], ['u', 'u [mm]', 'number'],
-    ['I_Bers', 'I_Bers [mm⁴]', 'number'], ['I_BT', 'I_BT [mm⁴]', 'number'], ['A_D', 'A_D [mm²]', 'number'],
+    ['I_Bers', 'I_Bers [mm⁴] (空=自动)', 'number'], ['I_BT', 'I_BT [mm⁴]', 'number'], ['I_H_Bers', 'I^H_Bers [mm⁴] (空=I_BT)', 'number'], ['A_D', 'A_D [mm²]', 'number'],
     ['MB_max', 'M_B,max [N·mm]', 'number'],
   ]},
   { title: '系数', fields: [
+    ['overelastic', '超弹性拧紧(转角/屈服点控制)', 'checkbox'],
+    ['F_MTab_muGmax', '超弹性：μ_Gmax 时 F_MTab [N]', 'number'],
+    ['k_v', '超弹性：k_v', 'number'],
     ['alpha_A', '拧紧系数 α_A', 'number'], ['F_Mzul_override', 'F_Mzul 取表值 F_MTab [N] (空=公式)', 'number'], ['nu', '利用率 ν', 'number'], ['n', '载荷导入系数 n', 'number'],
     ['mu_G_min', 'μ_G,min', 'number'], ['mu_G_max', 'μ_G,max', 'number'],
     ['mu_K_min', 'μ_K,min', 'number'], ['mu_K_max', 'μ_K,max', 'number'],
@@ -114,7 +128,7 @@ const summaryRows = computed(() => {
     ['F_Mzul 允许装配预紧力', s.F_Mzul, 'N'], ['M_A 拧紧力矩', s.M_A_Nm, 'N·m'],
     ['F_Mmax 最大装配预紧力', s.F_Mmax, 'N'], ['Φ 载荷系数', s.Phi, ''],
     ['S_F 屈服', s.S_F, ''], ['S_D 疲劳', s.S_D, ''], ['S_P 表面压力', s.S_P, ''],
-    ['S_G 防滑', s.S_G, ''], ['m_eff,min', s.m_eff_min, 'mm'],
+    ['S_G 防滑', s.S_G, ''], ['m_ges,min', s.m_ges_min, 'mm'],
   ].filter((r) => r[1] !== null && r[1] !== undefined)
 })
 
@@ -149,10 +163,22 @@ onMounted(async () => {
           </select>
           <select v-else-if="f[2] === 'thread'" v-model="input[f[0]]">
             <option v-for="(_, t) in tables.threads" :key="t" :value="t">{{ t }}</option>
+            <option v-if="input[f[0]] && !tables.threads[input[f[0]]]" :value="input[f[0]]">{{ input[f[0]] }} (自定义)</option>
           </select>
           <input v-else-if="f[2] === 'checkbox'" type="checkbox" v-model="input[f[0]]" />
           <input v-else type="number" step="any" v-model.number="input[f[0]]" />
         </label>
+        <template v-if="g.title === '连接型式与螺栓'">
+          <div class="plates">
+            <div v-for="(sec, i) in input.sections" :key="'s' + i" class="plate">
+              <b>光杆/细腰段 {{ i + 1 }}</b>
+              <label><span>长度 l_i [mm]</span><input type="number" step="any" v-model.number="sec.length" /></label>
+              <label><span>直径 d_i [mm]</span><input type="number" step="any" v-model.number="sec.diameter" /></label>
+              <button class="small" @click="input.sections.splice(i, 1)">删除</button>
+            </div>
+            <button class="small" @click="input.sections.push({ length: 10, diameter: 8 })">+ 添加分段 (填写后替代上面的光杆长)</button>
+          </div>
+        </template>
         <template v-if="g.title === '被连接件'">
           <div class="plates">
             <div v-for="(p, i) in input.plates" :key="i" class="plate">
