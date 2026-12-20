@@ -1,0 +1,35 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; color: #1f2933; background: #f4f6f8; font-size: 14px; }
+header { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; background: #1f3a5f; color: #fff; }
+header h1 { font-size: 18px; margin: 0; }
+header button { margin-left: 6px; }
+main { display: grid; grid-template-columns: 420px 1fr; gap: 16px; padding: 16px; align-items: start; }
+.form { background: #fff; border-radius: 6px; padding: 12px; max-height: calc(100vh - 90px); overflow: auto; position: sticky; top: 16px; }
+fieldset { border: 1px solid #d8dee4; border-radius: 4px; margin: 0 0 10px; padding: 8px 10px; }
+legend { font-weight: 600; color: #1f3a5f; }
+label { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 4px 0; }
+label span { flex: 1; color: #52606d; }
+input[type=number], select { width: 150px; padding: 3px 6px; border: 1px solid #c3ccd5; border-radius: 3px; }
+.plates .plate { border-top: 1px dashed #d8dee4; padding-top: 6px; margin-top: 6px; }
+button { cursor: pointer; border: 1px solid #1f3a5f; background: #fff; color: #1f3a5f; border-radius: 3px; padding: 4px 10px; }
+button.small { padding: 2px 8px; font-size: 12px; margin-top: 4px; }
+button.run { width: 100%; padding: 10px; background: #1f3a5f; color: #fff; font-size: 16px; }
+.result { min-width: 0; }
+.verdict { padding: 10px 14px; border-radius: 4px; font-weight: 600; margin-bottom: 10px; }
+.verdict.ok { background: #e3f9e5; color: #0e5d1a; }
+.verdict.bad { background: #ffe3e3; color: #8a1c1c; }
+table { border-collapse: collapse; width: 100%; background: #fff; }
+td, th { border-bottom: 1px solid #e4e7eb; padding: 4px 8px; text-align: left; vertical-align: top; }
+th { background: #f0f4f8; font-weight: 600; }
+.summary { margin-bottom: 12px; max-width: 520px; }
+.step { background: #fff; border-radius: 6px; margin-bottom: 8px; padding: 4px 10px 8px; }
+.step h3 { font-size: 15px; cursor: pointer; margin: 6px 0; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #cbd2d9; margin-right: 6px; }
+.dot.ok { background: #31a24c; } .dot.bad { background: #d64545; }
+.sym { font-family: "Cambria Math", serif; font-weight: 600; white-space: nowrap; }
+.formula { color: #616e7c; font-family: Consolas, monospace; font-size: 12px; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.checks { list-style: none; padding: 0; margin: 6px 0; }
+.checks li.ok { color: #0e5d1a; } .checks li.bad { color: #8a1c1c; font-weight: 600; }
+.notes { color: #7b6200; font-size: 12px; margin: 4px 0; }
+.err { color: #8a1c1c; } .pad { padding: 20px; }
